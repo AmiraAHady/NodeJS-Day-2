@@ -1,13 +1,23 @@
 const express = require("express");
 let todos = require("../todosData.json");
+let TodoModel = require("../models/todo");
 let statusEnum = require("../utils/status");
 const { body, validationResult } = require("express-validator");
 
+// CRUD
+const router = express.Router();
 
-const router=express.Router()
-
-router.get("/", (req, res) => {
-  res.json(todos).status(200);
+router.get("/", async (req, res) => {
+  try {
+    const todos = await TodoModel.find();
+    if (todos.length == 0) {
+      return res.status(200).json({ message: "No Todos Yet" });
+    }
+    res.status(200).json(todos);
+  } catch (err) {
+    res.status(500).json({ massage: err.message });
+  }
+  // res.json(todos).status(200);
 });
 // GET ,/todo/id ==>single todo with this id
 // route params
@@ -19,11 +29,18 @@ router.get("/:id", (req, res) => {
 });
 // POST ,/addtodo,request body ===>Post created sucssessfully
 // request encode
-router.post("/addtodo", (req, res) => {
-  let newTodo = req.body;
-  newTodo.id = todos.length + 1;
-  todos.push(newTodo);
-  res.json({ message: "todo added successfully", todo: newTodo });
+router.post("/addtodo", async (req, res) => {
+  try {
+    let todo = new TodoModel({
+      title: req.body.title,
+      status: req.body.status || "todo",
+    });
+
+    const createdtodo = await todo.save();
+    res.status(201).json({ message: "todo added successfully", todo: createdtodo });
+  } catch (error) {
+    res.status(500).json({ message: `error creating todo ${error.message}` });
+  }
 });
 
 // Put /todo/
@@ -79,5 +96,4 @@ router.delete("/:id", (req, res) => {
   res.json({ message: "Todo deleted!" });
 });
 
-
-module.exports=router
+module.exports = router;
