@@ -1,9 +1,17 @@
-server.get("/todos", (req, res) => {
+const express = require("express");
+let todos = require("../todosData.json");
+let statusEnum = require("../utils/status");
+const { body, validationResult } = require("express-validator");
+
+
+const router=express.Router()
+
+router.get("/", (req, res) => {
   res.json(todos).status(200);
 });
 // GET ,/todo/id ==>single todo with this id
 // route params
-server.get("/todo/:id", simpleLogger, (req, res) => {
+router.get("/:id", (req, res) => {
   const todoId = +req.params.id;
   let todo = todos.find((todo) => todo.id == todoId);
   if (!todo) return res.status(404).json({ message: "No Todo with this id" });
@@ -11,7 +19,7 @@ server.get("/todo/:id", simpleLogger, (req, res) => {
 });
 // POST ,/addtodo,request body ===>Post created sucssessfully
 // request encode
-server.post("/addtodo", (req, res) => {
+router.post("/addtodo", (req, res) => {
   let newTodo = req.body;
   newTodo.id = todos.length + 1;
   todos.push(newTodo);
@@ -21,8 +29,8 @@ server.post("/addtodo", (req, res) => {
 // Put /todo/
 // validation
 
-server.put(
-  "/todo/:id",
+router.put(
+  "/:id",
   [
     body("title")
       .exists()
@@ -60,7 +68,7 @@ server.put(
   }
 );
 
-server.delete("/todo/:id", (req, res) => {
+router.delete("/:id", (req, res) => {
   let todoId = +req.params.id;
   let todo = todos.find((todo) => todo.id == todoId);
   if (!todo) {
@@ -70,3 +78,6 @@ server.delete("/todo/:id", (req, res) => {
   todos = todos.filter((todo) => todo.id != todoId);
   res.json({ message: "Todo deleted!" });
 });
+
+
+module.exports=router
